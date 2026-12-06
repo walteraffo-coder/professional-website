@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { PRODUCTS } from './lib/catalogue.js'
 
 // ---------------------------------------------------------------------------
@@ -578,6 +578,7 @@ function IngredientCatalog() {
 }
 
 function App() {
+  const submissionLock = useRef(false)
   // 'idle' | 'submitting' | 'success' | 'error'
   const [status, setStatus] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
@@ -586,21 +587,37 @@ function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (submissionLock.current) return
     const form = e.currentTarget
-    // Netlify Forms expects a URL-encoded POST to any path on the site; the
-    // `form-name` field (included in the form) tells Netlify which form it is.
     const data = new FormData(form)
 
     setStatus('submitting')
     setErrorMessage('')
 
+    submissionLock.current = true
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 30000)
+
     try {
-      const response = await fetch('/', {
+      const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT
+
+      if (!endpoint || !/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(endpoint)) {
+        throw new Error('Enquiry service unavailable. Please email us directly.')
+      }
+
+      const response = await fetch(endpoint, {
+        signal: controller.signal,
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+          'Accept': 'application/json' },
         body: new URLSearchParams(data).toString(),
       })
-      if (!response.ok) {
+      const result = await response.json().catch((err) => {
+        if (controller.signal.aborted) throw err
+        return null
+      })
+
+      if (!response.ok || result?.ok !== true) {
         throw new Error(
           `Sorry, your enquiry could not be sent (error ${response.status}). Please try again, or email us directly.`,
         )
@@ -608,13 +625,16 @@ function App() {
       setStatus('success')
       form.reset()
     } catch (err) {
-      // A TypeError from fetch means the request never reached the server.
+      // Network errors do not establish whether delivery occurred.
       const message =
-        err instanceof TypeError
-          ? 'Could not reach the server. Please check your connection and try again.'
+        controller.signal.aborted || err instanceof TypeError
+          ? 'We could not confirm delivery of your enquiry. Please contact us at affo@farmsandextracts.com before resubmitting.'
           : err.message
       setErrorMessage(message)
       setStatus('error')
+    } finally {
+      clearTimeout(timeoutId)
+      submissionLock.current = false
     }
   }
 
@@ -1447,19 +1467,15 @@ function App() {
                 <form
                   name="contact"
                   method="POST"
-                  data-netlify="true"
-                  data-netlify-honeypot="bot-field"
                   onSubmit={handleSubmit}
                   className="space-y-5"
                 >
-                  {/* Netlify Forms wiring: form-name must match the form's
-                      name attribute and the hidden form in index.html. */}
-                  <input type="hidden" name="form-name" value="contact" />
+
                   {/* Honeypot — hidden from people, catches spam bots. */}
                   <p className="hidden">
                     <label>
                       Don&apos;t fill this out if you&apos;re human:{' '}
-                      <input name="bot-field" />
+                      <input name="_gotcha" />
                     </label>
                   </p>
                   <div className="grid gap-5 sm:grid-cols-2">
