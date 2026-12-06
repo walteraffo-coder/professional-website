@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { PRODUCTS } from './lib/catalogue.js'
+import { productPagePath } from './lib/product-pages.js'
 
 // ---------------------------------------------------------------------------
 // Site content. Everything a non-developer might want to edit lives in these
@@ -47,13 +48,13 @@ const PIPELINE = [
   {
     step: '02',
     title: 'Extraction & Processing',
-    body: 'Optimised, food-grade extraction and downstream processing that converts raw plant material into stable, high-purity actives at consistent yield.',
+    body: 'Botanical extraction and downstream processing developed against agreed ingredient, quality and technical requirements.',
     icon: 'flask',
   },
   {
     step: '03',
     title: 'Bulk Extracts',
-    body: 'Standardised bulk botanical extracts and ingredients supplied to formulators and manufacturers, with specifications and certificates of analysis.',
+    body: 'Bulk botanical extracts and ingredients developed against agreed specifications, with analytical documentation confirmed for each supply project.',
     icon: 'drum',
   },
   {
@@ -174,7 +175,7 @@ const RAW_INVENTORY = [
     common: 'Ghana Quinine / Nibima',
     part: 'Dried roots',
     context:
-      'Dominant anti-infective botanical rich in cryptolepine; clinically relevant for malaria, Lyme disease and Babesia protocols.',
+      'West African botanical of phytochemical research interest, with material identity and analytical specifications assessed for the intended application.',
   },
   {
     name: 'Gymnema sylvestre',
@@ -223,11 +224,11 @@ const SERVICES = [
 const QUALITY = [
   {
     title: 'Lot-level traceability',
-    body: 'Every batch is traceable to its source farms and harvest, giving buyers confidence in origin and authenticity.',
+    body: 'Available origin and harvest records support lot-level traceability. Documentation requirements are agreed for each supply project.',
   },
   {
     title: 'Certificates of analysis',
-    body: 'Bulk extracts ship with specifications and CoA covering identity, purity and key actives. (Standards in build-out.)',
+    body: 'Product specifications and available certificates of analysis are agreed against relevant identity, composition and quality requirements.',
   },
   {
     title: 'Food-grade processing',
@@ -920,6 +921,14 @@ function App() {
                         <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
                         {product.status}
                       </span>
+                      {productPagePath(product.name) && (
+                        <a
+                          href={productPagePath(product.name)}
+                          className="text-sm font-semibold text-brand-700"
+                        >
+                          Product details
+                        </a>
+                      )}
                       <a
                         href="#contact"
                         aria-label={`Enquire about ${product.name}`}
