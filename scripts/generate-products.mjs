@@ -30,7 +30,18 @@ for (const page of PRODUCT_PAGES) {
   slugs.add(page.slug)
 
   const url = `${SITE}/products/${page.slug}/`
-  const title = `${page.name} | Farms & Extracts 46`
+  const commercialTitles = {
+    'miracle-berry': 'Bulk Miracle Berry Supplier in Ghana',
+    'thaumatin': 'Thaumatin Arils and Botanical Ingredients',
+    'pentadiplandra-brazzeana': 'Pentadiplandra brazzeana Botanical Material',
+    'kombo-butter': 'Kombo Butter for Cosmetic Formulation',
+    'hibiscus-seed-oil': 'Hibiscus Seed Oil for Ingredient Buyers',
+    'bixin': 'Bixin and Annatto Pigment Ingredients',
+    'desmodium-adscendens': 'Desmodium adscendens Botanical Material',
+    'chrysanthellum-americanum': 'Chrysanthellum americanum Botanical Supply'
+  }
+
+  const title = `${commercialTitles[page.slug] || page.name} | Farms & Extracts 46`
 
   const images = [
     ...(product.photos || []),
@@ -177,13 +188,30 @@ ${gallery ? `<div class="gallery">${gallery}</div>` : ''}
 <section class="panel">
 <h2>Commercial sourcing</h2>
 <p>${escape(page.details)}</p>
+<h2>Quality and analytical requirements</h2>
+<p>For bulk sourcing and custom processing projects,
+please identify your required material grade,
+analytical parameters and supporting documentation.
+Testing requirements, supply feasibility and
+commercial specifications are agreed individually.</p>
+
+<h2>International supply enquiries</h2>
+<p>We welcome enquiries from manufacturers,
+ingredient distributors, formulation specialists
+and research organizations. Packaging, lead times,
+export documentation and delivery arrangements
+are subject to destination and order requirements.</p>
+
 <h2>Information for your quotation</h2>
 <p>${escape(page.requirements)}</p>
 <p>Availability, specifications, documentation
 and commercial terms are subject to confirmation.</p>
 <p>Please include ${escape(page.name)}
 in your enquiry message.</p>
-<a class="cta" href="/#contact">Request a quote</a>
+<a class="cta"
+href="/?product=${encodeURIComponent(page.slug)}#contact">
+Request a quote</a>
+<p><a href="/#contact">General enquiries</a></p>
 </section>
 <section>
 <h2>Explore other botanical ingredients</h2>

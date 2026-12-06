@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { PRODUCTS } from './lib/catalogue.js'
-import { productPagePath } from './lib/product-pages.js'
+import { productPagePath, PRODUCT_PAGES } from './lib/product-pages.js'
 
 // ---------------------------------------------------------------------------
 // Site content. Everything a non-developer might want to edit lives in these
@@ -591,6 +591,26 @@ function App() {
     if (submissionLock.current) return
     const form = e.currentTarget
     const data = new FormData(form)
+
+    // COR-14: validated originating product attribution.
+    const productSlug = new URLSearchParams(
+      window.location.search
+    ).get('product')
+
+    const originatingProduct = PRODUCT_PAGES.find(
+      page => page.slug === productSlug
+    )
+
+    if (originatingProduct) {
+      data.set(
+        'originating_product',
+        originatingProduct.name
+      )
+      data.set(
+        'originating_product_page',
+        `/products/${originatingProduct.slug}/`
+      )
+    }
 
     setStatus('submitting')
     setErrorMessage('')
@@ -1433,6 +1453,12 @@ function App() {
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
                 Request a quote or sample
               </h2>
+              <p className="mt-4 text-sm leading-relaxed text-stone-600">
+                For an efficient quotation, please include your
+                required product format, estimated quantity,
+                destination country, intended application,
+                packaging preferences and analytical specifications.
+              </p>
               <p className="mt-4 max-w-md leading-relaxed text-stone-600">
                 Whether you&apos;re sourcing bulk extracts, exploring contract
                 extraction, or interested in partnership and investment, we&apos;d
@@ -1616,6 +1642,7 @@ function App() {
                       id="message"
                       name="message"
                       rows="4"
+                      placeholder="Product, required quantity, grade, intended application, destination country and analytical requirements"
                       required
                       className="mt-1.5 block w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 shadow-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
                     />
