@@ -91,9 +91,11 @@ for (const page of PRODUCT_PAGES) {
     ]
   }
 
-  const gallery = uniqueImages.map(im =>
+  const gallery = uniqueImages.map((im, index) =>
     `<img src="${escape(im.src)}"
-    alt="${escape(page.name)}" loading="lazy">`
+    alt="${escape(im.alt || im.caption || page.name)}"
+    loading="${index === 0 ? 'eager' : 'lazy'}"
+    decoding="async">`
   ).join('\n')
 
   const related = PRODUCT_PAGES
@@ -138,7 +140,7 @@ h2{margin-top:36px}
 .panel{background:white;border:1px solid #e7e5e4;
 border-radius:16px;padding:24px;margin:24px 0}
 .gallery{display:grid;gap:12px;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
 .gallery img{width:100%;height:220px;
 object-fit:cover;border-radius:12px}
 .cta{display:inline-block;background:#166534;
@@ -146,9 +148,18 @@ color:white;padding:13px 22px;border-radius:9px;
 font-weight:600;text-decoration:none}
 a:focus-visible{outline:3px solid #166534;
 outline-offset:4px}
+.skip-link{position:absolute;left:12px;top:-100px;
+background:white;color:#166534;padding:12px;z-index:100}
+.skip-link:focus{top:12px}
+main{overflow-wrap:anywhere}
+@media(max-width:480px){
+main{padding:24px 16px}
+.panel{padding:16px}
+}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <header>
 <nav>
 <a href="/"><strong>Farms &amp; Extracts 46</strong></a>
@@ -156,7 +167,7 @@ outline-offset:4px}
 <a href="/#contact">Contact</a>
 </nav>
 </header>
-<main>
+<main id="main-content" tabindex="-1">
 <p><a href="/">Home</a> /
 <a href="/#products">Products</a></p>
 <h1>${escape(page.name)}</h1>

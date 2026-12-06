@@ -676,6 +676,15 @@ function App() {
             </a>
           </div>
         </nav>
+        <nav aria-label="Mobile navigation"
+          className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-stone-200 px-4 py-3 text-sm lg:hidden">
+          {NAV_LINKS.map(link => (
+            <a key={link.href} href={link.href}
+              className="font-medium text-brand-700">
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main id="top">
@@ -835,8 +844,16 @@ function App() {
                             <img
                               src={image.src}
                               alt={image.alt}
-                              loading="lazy"
+                              loading="lazy" decoding="async"
                               onClick={() => setSelectedImg(image.src)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
+                                  setSelectedImg(image.src)
+                                }
+                              }}
                               className="h-24 w-full cursor-zoom-in object-cover transition-opacity hover:opacity-90"
                             />
                             <figcaption className="px-2 py-1.5 text-center text-xs text-stone-500">
@@ -849,8 +866,16 @@ function App() {
                       <img
                         src={product.photo}
                         alt={product.photoAlt ?? product.name}
-                        loading="lazy"
+                        loading="lazy" decoding="async"
                         onClick={() => setSelectedImg(product.photo)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
+                                  setSelectedImg(product.photo)
+                                }
+                              }}
                         className="-mx-7 -mt-7 mb-6 h-48 w-full cursor-zoom-in rounded-t-2xl object-cover transition-opacity hover:opacity-90"
                       />
                     ) : null}
@@ -924,6 +949,7 @@ function App() {
                       {productPagePath(product.name) && (
                         <a
                           href={productPagePath(product.name)}
+                          aria-label={`Product details for ${product.name}`}
                           className="text-sm font-semibold text-brand-700"
                         >
                           Product details
@@ -946,7 +972,7 @@ function App() {
                           <img
                             src={image.src}
                             alt={image.alt}
-                            loading="lazy"
+                            loading="lazy" decoding="async"
                             className="h-32 w-full object-cover sm:h-40 md:h-36"
                           />
                           <figcaption className="px-2 py-1.5 text-center text-xs text-stone-500">
@@ -1595,7 +1621,7 @@ function App() {
                     />
                   </div>
                   {status === 'error' && (
-                    <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                       {errorMessage}
                     </p>
                   )}
@@ -1677,12 +1703,16 @@ function App() {
           role="dialog"
           aria-modal="true"
           aria-label="Enlarged product image"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setSelectedImg(null)
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm sm:p-8"
         >
           <button
             type="button"
             onClick={() => setSelectedImg(null)}
             aria-label="Close image"
+            autoFocus
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl leading-none text-white transition-colors hover:bg-white/20"
           >
             <span aria-hidden="true">×</span>

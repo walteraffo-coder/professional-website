@@ -30,3 +30,20 @@
   --color-clay-800: #6f3221;
   --color-clay-900: #5b2c1e;
 }
+
+
+/* COR-08-12: accessible focus and anchor navigation */
+:focus-visible {
+  outline: 3px solid #245f2c;
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 10rem;
+}
+
+@media (min-width: 1024px) {
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+}
